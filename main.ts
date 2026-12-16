@@ -247,7 +247,10 @@ function ordersForTarget(state: BarsState): OrderInput[] {
   // sell-all rule above exits the probe on the following bar.
   const buying = orders.some((o) => o.side === 'buy');
   if (!buying && barIndex >= PROBE_FROM_BAR && fillsSeen < PROBE_TARGET_FILLS) {
-    const candidates = ['WETH', 'SOL', 'JITOSOL'].filter(
+    // Prefer the most liquid symbols, but fall back through the whole
+    // universe so the probe still fires if the liquid names happen to be
+    // held or targeted when the minimum-trades deadline approaches.
+    const candidates = ['WETH', 'SOL', 'JITOSOL', 'RAY', 'FARTCOIN', 'WIF', 'POPCAT'].filter(
       (symbol) =>
         state.symbols.has(symbol) &&
         !target.has(symbol) &&
